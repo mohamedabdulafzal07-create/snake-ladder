@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake & Ladder Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    margin: 7px;
+    border-radius: 12px;
+    background: #ffd21f;
+    color: #111;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.04);
+    background: #ffea61;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* MENU */
+
+.menu {
+    width: 500px;
+    max-width: 95%;
+    padding: 45px;
+    text-align: center;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.logo {
+    font-size: 60px;
+    margin-bottom: 10px;
+}
+
+.menu h1 {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #ddd;
+    margin-bottom: 30px;
+}
+
+.menu button {
+    width: 90%;
+}
+
+/* GAME */
+
+.game-screen {
+    display: block;
+    min-height: 100vh;
+}
+
+.header {
+    width: 95%;
+    max-width: 1300px;
+    margin: auto;
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    font-size: 30px;
+}
+
+.header button {
+    width: auto;
+}
+
+.game-container {
+    max-width: 1300px;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    padding: 10px 20px 40px;
+}
+
+/* BOARD */
+
+.board {
+    width: min(650px, 90vw);
+    height: min(650px, 90vw);
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    border: 5px solid #111;
+    background: white;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.cell {
+    position: relative;
+    border: 1px solid #888;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #222;
+    font-size: clamp(10px, 2vw, 17px);
+}
+
+.cell:nth-child(odd) {
+    background: #f8e8a0;
+}
+
+.cell:nth-child(even) {
+    background: #cdeeb4;
+}
+
+.number {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    color: #555;
+    font-size: 11px;
+}
+
+.snake-cell {
+    background: #ffb3b3 !important;
+}
+
+.ladder-cell {
+    background: #b6f3c5 !important;
+}
+
+.symbol {
+    font-size: clamp(18px, 4vw, 35px);
+}
+
+/* PLAYERS */
+
+.player-token {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 5px;
+    z-index: 10;
+    border: 3px solid white;
+    box-shadow: 0 3px 7px rgba(0,0,0,0.5);
+}
+
+.player1 {
+    background: red;
+    left: 5px;
+}
+
+.player2 {
+    background: blue;
+    right: 5px;
+}
+
+/* CONTROLS */
+
+.controls {
+    width: 320px;
+    max-width: 95%;
+    padding: 25px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.12);
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.players {
+    margin-bottom: 15px;
+}
+
+.player-box {
+    padding: 12px;
+    margin: 7px 0;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+}
+
+.active-player {
+    border: 2px solid #ffd21f;
+    background: rgba(255,210,31,0.15);
+}
+
+.dot {
+    width: 15px;
+    height: 15px;
+    display: inline-block;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.red {
+    background: red;
+}
+
+.blue {
+    background: blue;
+}
+
+.dice {
+    font-size: 90px;
+    margin: 15px;
+}
+
+.dice-animation {
+    animation: diceRoll 0.5s;
+}
+
+@keyframes diceRoll {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        transform: rotate(180deg) scale(1.3);
+    }
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
+}
+
+.message {
+    min-height: 50px;
+    padding: 12px;
+    margin: 10px 0;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+.stats {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.2);
+}
+
+/* INFO BOX */
+
+.info-box {
+    width: 500px;
+    max-width: 95%;
+    padding: 40px;
+    text-align: center;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(15px);
+}
+
+.info-box h1 {
+    margin-bottom: 25px;
+}
+
+.instructions {
+    text-align: left;
+    line-height: 2;
+    margin-bottom: 20px;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    margin: 10px 0 20px;
+    font-size: 16px;
+}
+
+.setting-row {
+    margin: 20px 0;
+    text-align: left;
+}
+
+.setting-row input {
+    transform: scale(1.3);
+    margin-right: 8px;
+}
+
+/* WIN */
+
+.winner-box {
+    width: 500px;
+    max-width: 95%;
+    padding: 45px;
+    text-align: center;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.12);
+}
+
+.trophy {
+    font-size: 100px;
+}
+
+.winner-box h1 {
+    font-size: 40px;
+    margin: 15px;
+}
+
+/* SCORE */
+
+.score {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    margin: 8px 0;
+    border-radius: 10px;
+    text-align: left;
+}
+
+/* MOBILE */
+
+@media(max-width: 700px) {
+
+    .menu h1 {
+        font-size: 30px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+
+    .controls {
+        width: 90%;
+    }
+
+    .player-token {
+        width: 20px;
+        height: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= MENU ================= -->
+
+<div id="menuScreen" class="screen">
+
+    <div class="menu">
+
+        <div class="logo">
+            🐍🪜
+        </div>
+
+        <h1>Snake & Ladder</h1>
+
+        <p class="subtitle">
+            Roll the dice and reach 100!
+        </p>
+
+        <button onclick="startGame()">
+            🎮 Start Game
+        </button>
+
+        <button onclick="showInstructions()">
+            📖 Instructions
+        </button>
+
+        <button onclick="showSettings()">
+            ⚙️ Settings
+        </button>
+
+        <button onclick="showScores()">
+            🏆 High Scores
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= GAME ================= -->
+
+<div id="gameScreen" class="game-screen hidden">
+
+    <div class="header">
+
+        <h1>🐍 Snake & Ladder 🪜</h1>
+
+        <button onclick="backToMenu()">
+            🏠 Menu
+        </button>
+
+    </div>
+
+    <div class="game-container">
+
+        <div id="board" class="board"></div>
+
+        <div class="controls">
+
+            <div class="players">
+
+                <div id="p1Box" class="player-box active-player">
+                    <span class="dot red"></span>
+                    Player 1
+                </div>
+
+                <div id="p2Box" class="player-box">
+                    <span class="dot blue"></span>
+                    Player 2
+                </div>
+
+            </div>
+
+            <div id="dice" class="dice">
+                🎲
+            </div>
+
+            <button id="rollBtn" onclick="rollDice()">
+                🎲 Roll Dice
+            </button>
+
+            <div id="message" class="message">
+                Player 1's turn
+            </div>
+
+            <div class="stats">
+
+                <p>
+                    🎯 Level:
+                    <b id="levelText">Easy</b>
+                </p>
+
+                <p>
+                    🔢 Moves:
+                    <b id="movesText">0</b>
+                </p>
+
+            </div>
+
+            <button onclick="retryGame()">
+                🔄 Retry
+            </button>
+
+            <button onclick="backToMenu()">
+                🏠 Back to Menu
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= WIN SCREEN ================= -->
+
+<div id="winScreen" class="screen hidden">
+
+    <div class="winner-box">
+
+        <div class="trophy">
+            🏆
+        </div>
+
+        <h1 id="winnerText">
+            Player 1 Wins!
+        </h1>
+
+        <p>
+            Congratulations!
+        </p>
+
+        <br>
+
+        <p>
+            Total Moves:
+            <b id="finalMoves">0</b>
+        </p>
+
+        <br>
+
+        <button onclick="retryGame()">
+            🔄 Play Again
+        </button>
+
+        <button onclick="backToMenu()">
+            🏠 Back to Menu
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= INSTRUCTIONS ================= -->
+
+<div id="instructionsScreen" class="screen hidden">
+
+    <div class="info-box">
+
+        <h1>📖 Instructions</h1>
+
+        <div class="instructions">
+
+            <p>🎲 1. Click Roll Dice to roll the dice.</p>
+
+            <p>👥 2. Players take turns.</p>
+
+            <p>🪜 3. Landing on a ladder moves you upward.</p>
+
+            <p>🐍 4. Landing on a snake moves you downward.</p>
+
+            <p>🏁 5. The first player to reach 100 wins.</p>
+
+            <p>🎯 6. You cannot go beyond 100.</p>
+
+            <p>🔊 7. Turn sounds ON/OFF from Settings.</p>
+
+        </div>
+
+        <button onclick="backToMenu()">
+            🏠 Back
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= SETTINGS ================= -->
+
+<div id="settingsScreen" class="screen hidden">
+
+    <div class="info-box">
+
+        <h1>⚙️ Settings</h1>
+
+        <div class="setting-row">
+
+            <label>
+                🎯 Select Level
+            </label>
+
+            <select id="levelSelect">
+
+                <option value="easy">
+                    Easy
+                </option>
+
+                <option value="medium">
+                    Medium
+                </option>
+
+                <option value="hard">
+                    Hard
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="setting-row">
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    id="soundCheck"
+                    checked
+                >
+
+                🔊 Sound Effects
+
+            </label>
+
+        </div>
+
+        <button onclick="saveSettings()">
+            💾 Save Settings
+        </button>
+
+        <button onclick="backToMenu()">
+            🏠 Back
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= SCORES ================= -->
+
+<div id="scoresScreen" class="screen hidden">
+
+    <div class="info-box">
+
+        <h1>🏆 High Scores</h1>
+
+        <div id="scoresList">
+        </div>
+
+        <button onclick="clearScores()">
+            🗑️ Clear Scores
+        </button>
+
+        <button onclick="backToMenu()">
+            🏠 Back
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   GAME VARIABLES
+========================================= */
+
+let players = [
+    {
+        name: "Player 1",
+        position: 1
+    },
+    {
+        name: "Player 2",
+        position: 1
+    }
+];
+
+let currentPlayer = 0;
+
+let moves = 0;
+
+let gameOver = false;
+
+let level = "easy";
+
+let soundEnabled = true;
+
+
+/* =========================================
+   SNAKES
+========================================= */
+
+const snakes = {
+
+    99: 54,
+    95: 75,
+    92: 73,
+    89: 68,
+    74: 53,
+    64: 60,
+    62: 19,
+    49: 11,
+    47: 26,
+    16: 6
+
+};
+
+
+/* =========================================
+   LADDERS
+========================================= */
+
+const ladders = {
+
+    2: 38,
+    7: 14,
+    8: 31,
+    15: 26,
+    21: 42,
+    28: 84,
+    36: 44,
+    51: 67,
+    71: 91,
+    78: 98
+
+};
+
+
+/* =========================================
+   DICE
+========================================= */
+
+const diceFaces = [
+    "",
+    "⚀",
+    "⚁",
+    "⚂",
+    "⚃",
+    "⚄",
+    "⚅"
+];
+
+
+/* =========================================
+   SHOW SCREEN
+========================================= */
+
+function hideAllScreens() {
+
+    document
+        .querySelectorAll(".screen, .game-screen")
+        .forEach(screen => {
+
+            screen.classList.add("hidden");
+
+        });
+
+}
+
+
+/* =========================================
+   MENU
+========================================= */
+
+function backToMenu() {
+
+    hideAllScreens();
+
+    document
+        .getElementById("menuScreen")
+        .classList.remove("hidden");
+
+}
+
+
+/* =========================================
+   START GAME
+========================================= */
+
+function startGame() {
+
+    resetGame();
+
+    hideAllScreens();
+
+    document
+        .getElementById("gameScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("levelText")
+        .textContent =
+        capitalize(level);
+
+    createBoard();
+
+}
+
+
+/* =========================================
+   RESET GAME
+========================================= */
+
+function resetGame() {
+
+    players = [
+        {
+            name: "Player 1",
+            position: 1
+        },
+        {
+            name: "Player 2",
+            position: 1
+        }
+    ];
+
+    currentPlayer = 0;
+
+    moves = 0;
+
+    gameOver = false;
+
+    document.getElementById(
+        "movesText"
+    ).textContent = "0";
+
+    document.getElementById(
+        "dice"
+    ).textContent = "🎲";
+
+    document.getElementById(
+        "rollBtn"
+    ).disabled = false;
+
+    updateTurn();
+
+}
+
+
+/* =========================================
+   RETRY
+========================================= */
+
+function retryGame() {
+
+    startGame();
+
+}
+
+
+/* =========================================
+   CREATE BOARD
+========================================= */
+
+function createBoard() {
+
+    const board =
+        document.getElementById("board");
+
+    board.innerHTML = "";
+
+    let numbers = [];
+
+    /*
+       Create numbers from 1 to 100
+       with snake-board zig-zag pattern
+    */
+
+    for (let row = 9; row >= 0; row--) {
+
+        let rowNumbers = [];
+
+        for (let i = 1; i <= 10; i++) {
+
+            rowNumbers.push(
+                row * 10 + i
+            );
+
+        }
+
+        if (row % 2 === 1) {
+
+            rowNumbers.reverse();
+
+        }
+
+        numbers.push(...rowNumbers);
+
+    }
+
+
+    numbers.forEach(number => {
+
+        const cell =
+            document.createElement("div");
+
+        cell.className = "cell";
+
+        cell.id = "cell-" + number;
+
+
+        const numberElement =
+            document.createElement("span");
+
+        numberElement.className =
+            "number";
+
+        numberElement.textContent =
+            number;
+
+        cell.appendChild(numberElement);
+
+
+        if (snakes[number]) {
+
+            cell.classList.add(
+                "snake-cell"
+            );
+
+            const symbol =
+                document.createElement("span");
+
+            symbol.className = "symbol";
+
+            symbol.textContent = "🐍";
+
+            cell.appendChild(symbol);
+
+        }
+
+
+        if (ladders[number]) {
+
+            cell.classList.add(
+                "ladder-cell"
+            );
+
+            const symbol =
+                document.createElement("span");
+
+            symbol.className = "symbol";
+
+            symbol.textContent = "🪜";
+
+            cell.appendChild(symbol);
+
+        }
+
+
+        board.appendChild(cell);
+
+    });
+
+
+    updatePlayers();
+
+}
+
+
+/* =========================================
+   UPDATE PLAYERS
+========================================= */
+
+function updatePlayers() {
+
+    document
+        .querySelectorAll(".player-token")
+        .forEach(token => token.remove());
+
+
+    players.forEach((player, index) => {
+
+        const cell =
+            document.getElementById(
+                "cell-" + player.position
+            );
+
+        if (!cell) return;
+
+
+        const token =
+            document.createElement("div");
+
+        token.className =
+            "player-token player" +
+            (index + 1);
+
+        cell.appendChild(token);
+
+    });
+
+}
+
+
+/* =========================================
+   ROLL DICE
+========================================= */
+
+function rollDice() {
+
+    if (gameOver) return;
+
+    const button =
+        document.getElementById("rollBtn");
+
+    button.disabled = true;
+
+
+    const dice =
+        document.getElementById("dice");
+
+    dice.classList.add(
+        "dice-animation"
+    );
+
+
+    let animationCount = 0;
+
+
+    const animation =
+        setInterval(() => {
+
+            const random =
+                Math.floor(
+                    Math.random() * 6
+                ) + 1;
+
+            dice.textContent =
+                diceFaces[random];
+
+            animationCount++;
+
+
+            if (animationCount >= 6) {
+
+                clearInterval(animation);
+
+                dice.classList.remove(
+                    "dice-animation"
+                );
+
+                const finalValue =
+                    Math.floor(
+                        Math.random() * 6
+                    ) + 1;
+
+                dice.textContent =
+                    diceFaces[finalValue];
+
+                if (soundEnabled) {
+
+                    playSound();
+
+                }
+
+                movePlayer(finalValue);
+
+            }
+
+        }, 80);
+
+}
+
+
+/* =========================================
+   MOVE PLAYER
+========================================= */
+
+function movePlayer(value) {
+
+    const player =
+        players[currentPlayer];
+
+    const newPosition =
+        player.position + value;
+
+
+    /*
+       Cannot move beyond 100
+    */
+
+    if (newPosition > 100) {
+
+        showMessage(
+            player.name +
+            " needs a smaller number!"
+        );
+
+        nextTurn();
+
+        return;
+
+    }
+
+
+    player.position =
+        newPosition;
+
+    moves++;
+
+    document.getElementById(
+        "movesText"
+    ).textContent = moves;
+
+    updatePlayers();
+
+
+    /*
+       Check ladder / snake after delay
+    */
+
+    setTimeout(() => {
+
+        if (ladders[player.position]) {
+
+            player.position =
+                ladders[player.position];
+
+            showMessage(
+                player.name +
+                " climbed a ladder! 🪜"
+            );
+
+            if (soundEnabled) {
+                playSound();
+            }
+
+            updatePlayers();
+
+        }
+
+        else if (snakes[player.position]) {
+
+            player.position =
+                snakes[player.position];
+
+            showMessage(
+                player.name +
+                " was bitten by a snake! 🐍"
+            );
+
+            if (soundEnabled) {
+                playSnakeSound();
+            }
+
+            updatePlayers();
+
+        }
+
+
+        /*
+           Check winner
+        */
+
+        if (player.position === 100) {
+
+            endGame();
+
+            return;
+
+        }
+
+
+        nextTurn();
+
+    }, 500);
+
+}
+
+
+/* =========================================
+   NEXT TURN
+========================================= */
+
+function nextTurn() {
+
+    currentPlayer =
+        currentPlayer === 0
+        ? 1
+        : 0;
+
+    updateTurn();
+
+    document.getElementById(
+        "rollBtn"
+    ).disabled = false;
+
+}
+
+
+/* =========================================
+   UPDATE TURN
+========================================= */
+
+function updateTurn() {
+
+    const p1 =
+        document.getElementById("p1Box");
+
+    const p2 =
+        document.getElementById("p2Box");
+
+
+    p1.classList.remove(
+        "active-player"
+    );
+
+    p2.classList.remove(
+        "active-player"
+    );
+
+
+    if (currentPlayer === 0) {
+
+        p1.classList.add(
+            "active-player"
+        );
+
+    }
+
+    else {
+
+        p2.classList.add(
+            "active-player"
+        );
+
+    }
+
+
+    showMessage(
+        players[currentPlayer].name +
+        "'s turn"
+    );
+
+}
+
+
+/* =========================================
+   MESSAGE
+========================================= */
+
+function showMessage(text) {
+
+    document.getElementById(
+        "message"
+    ).textContent = text;
+
+}
+
+
+/* =========================================
+   END GAME
+========================================= */
+
+function endGame() {
+
+    gameOver = true;
+
+    const winner =
+        players[currentPlayer];
+
+
+    document.getElementById(
+        "winnerText"
+    ).textContent =
+        winner.name + " Wins! 🏆";
+
+
+    document.getElementById(
+        "finalMoves"
+    ).textContent =
+        moves;
+
+
+    saveScore(
+        winner.name,
+        level,
+        moves
+    );
+
+
+    hideAllScreens();
+
+
+    document
+        .getElementById("winScreen")
+        .classList.remove("hidden");
+
+
+    if (soundEnabled) {
+
+        playWinSound();
+
+    }
+
+}
+
+
+/* =========================================
+   INSTRUCTIONS
+========================================= */
+
+function showInstructions() {
+
+    hideAllScreens();
+
+    document
+        .getElementById(
+            "instructionsScreen"
+        )
+        .classList.remove("hidden");
+
+}
+
+
+/* =========================================
+   SETTINGS
+========================================= */
+
+function showSettings() {
+
+    hideAllScreens();
+
+    document
+        .getElementById(
+            "settingsScreen"
+        )
+        .classList.remove("hidden");
+
+
+    document.getElementById(
+        "levelSelect"
+    ).value = level;
+
+    document.getElementById(
+        "soundCheck"
+    ).checked = soundEnabled;
+
+}
+
+
+/* =========================================
+   SAVE SETTINGS
+========================================= */
+
+function saveSettings() {
+
+    level =
+        document.getElementById(
+            "levelSelect"
+        ).value;
+
+
+    soundEnabled =
+        document.getElementById(
+            "soundCheck"
+        ).checked;
+
+
+    localStorage.setItem(
+        "snakeLevel",
+        level
+    );
+
+    localStorage.setItem(
+        "snakeSound",
+        soundEnabled
+    );
+
+
+    alert("Settings saved successfully!");
+
+    backToMenu();
+
+}
+
+
+/* =========================================
+   LOAD SETTINGS
+========================================= */
+
+function loadSettings() {
+
+    const savedLevel =
+        localStorage.getItem(
+            "snakeLevel"
+        );
+
+    const savedSound =
+        localStorage.getItem(
+            "snakeSound"
+        );
+
+
+    if (savedLevel) {
+
+        level = savedLevel;
+
+    }
+
+
+    if (savedSound !== null) {
+
+        soundEnabled =
+            savedSound === "true";
+
+    }
+
+}
+
+
+/* =========================================
+   HIGH SCORES
+========================================= */
+
+function showScores() {
+
+    hideAllScreens();
+
+    document
+        .getElementById("scoresScreen")
+        .classList.remove("hidden");
+
+
+    const scores =
+        JSON.parse(
+            localStorage.getItem(
+                "snakeScores"
+            ) || "[]"
+        );
+
+
+    const list =
+        document.getElementById(
+            "scoresList"
+        );
+
+
+    if (scores.length === 0) {
+
+        list.innerHTML =
+            "<p>No scores available yet.</p>";
+
+        return;
+
+    }
+
+
+    list.innerHTML = "";
+
+
+    scores
+        .slice()
+        .reverse()
+        .forEach((score, index) => {
+
+            const div =
+                document.createElement("div");
+
+            div.className = "score";
+
+            div.innerHTML = `
+                🏆 <b>${score.winner}</b><br>
+                🎯 Level: ${score.level}<br>
+                🔢 Moves: ${score.moves}<br>
+                📅 ${score.date}
+            `;
+
+            list.appendChild(div);
+
+        });
+
+}
+
+
+/* =========================================
+   SAVE SCORE
+========================================= */
+
+function saveScore(
+    winner,
+    level,
+    moves
+) {
+
+    let scores =
+        JSON.parse(
+            localStorage.getItem(
+                "snakeScores"
+            ) || "[]"
+        );
+
+
+    scores.push({
+
+        winner: winner,
+
+        level: capitalize(level),
+
+        moves: moves,
+
+        date:
+            new Date().toLocaleString()
+
+    });
+
+
+    /*
+       Keep last 20 scores
+    */
+
+    if (scores.length > 20) {
+
+        scores =
+            scores.slice(-20);
+
+    }
+
+
+    localStorage.setItem(
+        "snakeScores",
+        JSON.stringify(scores)
+    );
+
+}
+
+
+/* =========================================
+   CLEAR SCORES
+========================================= */
+
+function clearScores() {
+
+    const answer =
+        confirm(
+            "Are you sure you want to clear all scores?"
+        );
+
+
+    if (!answer) return;
+
+
+    localStorage.removeItem(
+        "snakeScores"
+    );
+
+
+    showScores();
+
+}
+
+
+/* =========================================
+   CAPITALIZE
+========================================= */
+
+function capitalize(text) {
+
+    return text
+        .charAt(0)
+        .toUpperCase() +
+        text.slice(1);
+
+}
+
+
+/* =========================================
+   SOUND
+========================================= */
+
+function createAudio(
+    frequency,
+    duration,
+    type = "sine"
+) {
+
+    try {
+
+        const AudioContext =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+
+        const audio =
+            new AudioContext();
+
+
+        const oscillator =
+            audio.createOscillator();
+
+
+        const gain =
+            audio.createGain();
+
+
+        oscillator.connect(gain);
+
+        gain.connect(
+            audio.destination
+        );
+
+
+        oscillator.type = type;
+
+        oscillator.frequency.value =
+            frequency;
+
+
+        gain.gain.setValueAtTime(
+            0.15,
+            audio.currentTime
+        );
+
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audio.currentTime + duration
+        );
+
+
+        oscillator.start();
+
+        oscillator.stop(
+            audio.currentTime + duration
+        );
+
+    }
+
+    catch(error) {
+
+        console.log(
+            "Audio not available"
+        );
+
+    }
+
+}
+
+
+function playSound() {
+
+    createAudio(
+        500,
+        0.15
+    );
+
+}
+
+
+function playSnakeSound() {
+
+    createAudio(
+        150,
+        0.4,
+        "sawtooth"
+    );
+
+}
+
+
+function playWinSound() {
+
+    createAudio(
+        800,
+        0.2
+    );
+
+    setTimeout(() => {
+
+        createAudio(
+            1000,
+            0.3
+        );
+
+    }, 200);
+
+}
+
+
+/* =========================================
+   LOAD SETTINGS
+========================================= */
+
+loadSettings();
+
+</script>
+
+</body>
+</html>
